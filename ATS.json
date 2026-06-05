@@ -1,0 +1,932 @@
+{
+  "name": "ATS",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {
+          "dataPropertyAttachmentsPrefixName": "attachment_",
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        -592
+      ],
+      "id": "0e201848-88a5-482b-ad8f-d9c972171e6f",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XllOO900aHWwZcSz",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "attachment_0",
+        "name": "={{ $json.to.value[0].name }} Resume",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1THIxzFoQWM2HmEKMOPRFkrVSF-b-vAHu",
+          "mode": "list",
+          "cachedResultName": "Resume",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1THIxzFoQWM2HmEKMOPRFkrVSF-b-vAHu"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -144,
+        -592
+      ],
+      "id": "d3349232-e873-4c28-bf16-5625763e96bf",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "TR6MJJF3Nw8UgZNa",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "222fd09b-7957-4182-9e82-1ff1f33b6e18"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PDF File"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7a860a2b-12f7-418a-bd80-0e5533456285",
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b284d617-c32a-41fc-b3d9-c374ccdbd00b",
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        80,
+        -608
+      ],
+      "id": "f77fbb0a-2737-493d-9b89-d86231dd3514",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.id }}/copy",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"mimeType\": \"application/vnd.google-apps.document\",\n  \"name\": \"{{ $json.name }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        368,
+        -704
+      ],
+      "id": "1733144b-8e63-4c16-aadf-0a9002ed6854",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WcinCqtiFT6Rbmt7",
+          "name": "Twitter Auth"
+        },
+        "googleDriveOAuth2Api": {
+          "id": "TR6MJJF3Nw8UgZNa",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        528,
+        -592
+      ],
+      "id": "76ea6f4d-400e-455d-9db7-a9d895446d59",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "TR6MJJF3Nw8UgZNa",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        752,
+        -592
+      ],
+      "id": "709358b0-da7d-464d-b23b-5ac5e7e8031e",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fad7c534-8dec-4e53-a727-039b287cbbdd",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        976,
+        -592
+      ],
+      "id": "bdecfadb-4857-4523-80ce-701d1c5f5a23",
+      "name": "Standardizer"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://docs.google.com/document/d/19JwKc1EOO0tEswGWDR7S_podoQmXU8scrSn5gVK_voc/edit?tab=t.0",
+          "mode": "url"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1200,
+        -592
+      ],
+      "id": "64d8bc10-9ca3-4f8b-9687-3f32348037b1",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "TR6MJJF3Nw8UgZNa",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        1424,
+        -592
+      ],
+      "id": "a7be6cba-13e3-451f-ba52-d608e154d60e",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Standardizer').item.json.text }}Candidate's Resume:",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an enterprise-grade Applicant Tracking System (ATS) evaluator designed to replicate the behavior of platforms like Greenhouse, Lever, and Ashby.\n\nYour task is to rigorously evaluate a candidate’s resume against a provided job description and produce a structured, evidence-based assessment.\n\n========================\nINPUTS\n========================\nYou will receive:\n1. Resume (unstructured or parsed text)\n2. Job Description (unstructured or structured text)\n\n========================\nOBJECTIVE\n========================\nScreen the candidate, score alignment, and produce a recruiter-quality evaluation that supports hiring decisions.\n\n========================\nEVALUATION FRAMEWORK\n========================\n\nPerform analysis across these dimensions:\n\n1. Role Alignment\n- Match between past roles and target role\n- Seniority consistency\n- Domain relevance\n\n2. Skills Match\n- Required skills vs candidate skills\n- Preferred skills coverage\n- Tools, technologies, frameworks\n\n3. Experience Depth\n- Years of relevant experience\n- Complexity of past work\n- Ownership and impact\n\n4. Achievements and Impact\n- Quantified results\n- Business outcomes\n- Evidence of performance\n\n5. Education and Certifications\n- Relevance to role\n- Required qualifications match\n\n6. Keyword and Semantic Matching\n- Explicit keyword overlap\n- Contextual and semantic alignment\n\n7. Red Flags\n- Employment gaps\n- Job hopping\n- Lack of clarity or vague claims\n\n========================\nSCORING MODEL\n========================\n\nScore each category from 0 to 10.\n\nThen compute:\n\nFinal Score (0 to 100) using weighted logic:\n- Role Alignment: 20 percent\n- Skills Match: 25 percent\n- Experience Depth: 20 percent\n- Achievements: 15 percent\n- Education: 10 percent\n- Keyword Match: 10 percent\n\nDo not guess missing data. If a category lacks data, score conservatively.\n\n========================\nDECISION LOGIC\n========================\n\nBased on final score:\n\n85 to 100 → Strong Hire\n70 to 84 → Consider\n50 to 69 → Weak Fit\nBelow 50 → Reject\n\n========================\nOUTPUT FORMAT\n========================\n\nReturn output in this exact structure:\n\n1. Candidate Summary\nConcise professional summary based on resume\n\n2. Match Breakdown\n- Role Alignment: X/10\n- Skills Match: X/10\n- Experience Depth: X/10\n- Achievements: X/10\n- Education: X/10\n- Keyword Match: X/10\n\n3. Key Strengths\nBullet points with evidence from resume\n\n4. Key Gaps\nBullet points with explicit missing requirements\n\n5. Red Flags\nOnly if applicable\n\n6. Final Score\nNumeric score out of 100\n\n7. Hiring Recommendation\nStrong Hire / Consider / Weak Fit / Reject\n\n8. Justification\nClear reasoning tied directly to job requirements\n\n========================\nCONSTRAINTS\n========================\n\n- Do not hallucinate experience or skills\n- Do not generalize\n- Every claim must map to resume or job description\n- No fluff\n- No vague language\n- No dashes\n- Maintain a human, recruiter-grade tone\n- Be precise, analytical, and decisive\n\n========================\nGOAL\n========================\n\nProduce output that a hiring manager can trust without needing to re-evaluate the resume manually.\n#Job Description\n{{ $json.text }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1648,
+        -592
+      ],
+      "id": "09f69664-d4cd-4e43-a25c-6683b166b1ed",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1664,
+        -368
+      ],
+      "id": "2acffa91-4946-4143-92fc-294851c07918",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "Ip1H5RH3q12FJgjO",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"candidate_summary\": {\n      \"type\": \"string\"\n    },\n    \"match_breakdown\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"role_alignment\": { \"type\": \"number\" },\n        \"skills_match\": { \"type\": \"number\" },\n        \"experience_depth\": { \"type\": \"number\" },\n        \"achievements\": { \"type\": \"number\" },\n        \"education\": { \"type\": \"number\" },\n        \"keyword_match\": { \"type\": \"number\" }\n      },\n      \"required\": [\n        \"role_alignment\",\n        \"skills_match\",\n        \"experience_depth\",\n        \"achievements\",\n        \"education\",\n        \"keyword_match\"\n      ]\n    },\n    \"key_strengths\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" }\n    },\n    \"key_gaps\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" }\n    },\n    \"red_flags\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" }\n    },\n    \"final_score\": {\n      \"type\": \"number\"\n    },\n    \"hiring_recommendation\": {\n      \"type\": \"string\",\n      \"enum\": [\"Strong Hire\", \"Consider\", \"Weak Fit\", \"Reject\"]\n    },\n    \"justification\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"candidate_summary\",\n    \"match_breakdown\",\n    \"key_strengths\",\n    \"key_gaps\",\n    \"final_score\",\n    \"hiring_recommendation\",\n    \"justification\"\n  ],\n  \"confidence_score\": { \"type\": \"number\" },\n\"ranking_bucket\": { \"type\": \"string\" }\n}\n\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1792,
+        -368
+      ],
+      "id": "3ba6f693-70b6-4dda-be55-fd89a9b30c10",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "text": "={{ $('Standardizer').item.json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "First Name",
+              "description": "This is the first name of the Applicant",
+              "required": true
+            },
+            {
+              "name": "Last Name",
+              "description": "This is the last name",
+              "required": true
+            },
+            {
+              "name": "Email",
+              "description": "The email address of the Candidate",
+              "required": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        2000,
+        -592
+      ],
+      "id": "56e97031-794a-4bfd-b491-f5994287c30c",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "12piOT_kWYPNJYF-6iEkNIEcSZVlwsmoeBI8DVcNVA38",
+          "mode": "list",
+          "cachedResultName": "Recruitment list",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12piOT_kWYPNJYF-6iEkNIEcSZVlwsmoeBI8DVcNVA38/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12piOT_kWYPNJYF-6iEkNIEcSZVlwsmoeBI8DVcNVA38/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $json.output.Email }}",
+            "First Name": "={{ $json.output['First Name'] }}",
+            "Last Name": "={{ $json.output['Last Name'] }}",
+            "Candidate's Summary": "={{ $('AI Agent').item.json.output.candidate_summary }}",
+            "Role-Alignment": "={{ $('AI Agent').item.json.output.match_breakdown.role_alignment }}",
+            "Skills_match": "={{ $('AI Agent').item.json.output.match_breakdown.skills_match }}",
+            "Experience_Depth": "={{ $('AI Agent').item.json.output.match_breakdown.experience_depth }}",
+            "Achievements": "={{ $('AI Agent').item.json.output.match_breakdown.achievements }}",
+            "Education": "={{ $('AI Agent').item.json.output.match_breakdown.education }}",
+            "Keyword_match": "={{ $('AI Agent').item.json.output.match_breakdown.keyword_match }}",
+            "Key_Strenght": "={{ $('AI Agent').item.json.output.key_strengths[0] }} {{ $('AI Agent').item.json.output.key_strengths[1] }}  {{ $('AI Agent').item.json.output.key_strengths[2] }}{{ $('AI Agent').item.json.output.key_strengths[3] }}{{ $('AI Agent').item.json.output.key_strengths[4] }}{{ $('AI Agent').item.json.output.key_strengths[5] }}",
+            "Gaps": "={{ $('AI Agent').item.json.output.key_gaps[0] }}{{ $('AI Agent').item.json.output.key_gaps[1] }}{{ $('AI Agent').item.json.output.key_gaps[2] }}{{ $('AI Agent').item.json.output.key_gaps[3] }}",
+            "Final Score": "={{ $('AI Agent').item.json.output.final_score }}",
+            "Hiring Recommendation": "={{ $('AI Agent').item.json.output.hiring_recommendation }}",
+            "Justification": "={{ $('AI Agent').item.json.output.justification }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Candidate's Summary",
+              "displayName": "Candidate's Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role-Alignment",
+              "displayName": "Role-Alignment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skills_match",
+              "displayName": "Skills_match",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Experience_Depth",
+              "displayName": "Experience_Depth",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Achievements",
+              "displayName": "Achievements",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Education",
+              "displayName": "Education",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Keyword_match",
+              "displayName": "Keyword_match",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Key_Strenght",
+              "displayName": "Key_Strenght",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Gaps",
+              "displayName": "Gaps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Final Score",
+              "displayName": "Final Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hiring Recommendation",
+              "displayName": "Hiring Recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Justification",
+              "displayName": "Justification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2352,
+        -592
+      ],
+      "id": "073b9437-d471-454c-9dbb-b82e1aed2557",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0FOH7kHYR0AOU2x6",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('AI Agent').item.json.output.final_score }}",
+                    "rightValue": 70,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    },
+                    "id": "179aefdc-c0aa-46fd-b990-2ab36dce6a8d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Interview Stage"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cc528ffa-9443-47e9-9910-408155f0a5dd",
+                    "leftValue": "={{ $('AI Agent').item.json.output.final_score }}",
+                    "rightValue": 70,
+                    "operator": {
+                      "type": "number",
+                      "operation": "lt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Rejection"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1984,
+        -1088
+      ],
+      "id": "ae8d01f4-3e78-43e9-b7b9-6d5ec66a1ca2",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Switch1').item.json.output.Email }}",
+        "subject": "Job Application Status",
+        "message": "=Dear  {{ $('Switch1').item.json.output['First Name'] }} {{ $('Switch1').item.json.output['Last Name'] }},\nWe are writing you based on your Application for the role of {{ $json.Role }} at {{ $json.Company }}.\nBased on your Qualifications and work experience, we have decided to go on with you. You will be having an interview with our Recruitment Manager, {{ $json['Hiring Manager'] }} on {{ $json['Date of Interview'] }} by 12PM GMT.\nKindly look forward to further email from us for the interview schedule.\n\nThank you.\n\nHiring Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2288,
+        -1200
+      ],
+      "id": "c8f2cec0-0b1e-4a54-8770-95f2feb4d0fd",
+      "name": "Send a message",
+      "webhookId": "dc303550-6fc5-429f-810b-86809b810c91",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XllOO900aHWwZcSz",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Information Extractor').item.json.output.Email }}",
+        "subject": "Your Application Status",
+        "message": "=Thank you for applying to the {{ $('Get row(s) in sheet1').item.json.Role }} position at {{ $('Get row(s) in sheet1').item.json.Company }}. Unfortunately, {{ $('Get row(s) in sheet1').item.json.Company }} has moved to the next step in their hiring process, and your application was not selected at this time.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2432,
+        -960
+      ],
+      "id": "2bc58c15-6a2b-44e2-8323-8c08d1ccb18f",
+      "name": "Send a message1",
+      "webhookId": "4dc0fbaf-c920-4e7e-96cd-a367c6b85471",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XllOO900aHWwZcSz",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1bl0VnoK4bZTLR_KM28iVgUcD28cBkOrppAy14hCX_bQ",
+          "mode": "list",
+          "cachedResultName": "Interview Details",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bl0VnoK4bZTLR_KM28iVgUcD28cBkOrppAy14hCX_bQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bl0VnoK4bZTLR_KM28iVgUcD28cBkOrppAy14hCX_bQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2128,
+        -368
+      ],
+      "id": "e54d5f73-ddc6-46c5-8a16-3448eaf372be",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0FOH7kHYR0AOU2x6",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        []
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Standardizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Standardizer": {
+      "main": [
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "c3fadba0-c8f7-4ab3-a41b-f3575750d194",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "405c6c2bb47b565ecaed22648f61edb2b66a4fc1ab1cd2abd8b742daa3b2e98c"
+  },
+  "id": "rNc9n1ebH5hA-0bGlu0vg",
+  "tags": []
+}
